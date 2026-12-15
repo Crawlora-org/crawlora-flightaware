@@ -1,0 +1,1520 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "flightaware.FlightAwareResponseDoc": {
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "object"
+        },
+        "msg": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/flightaware/aircraft-flights": {
+      "get": {
+        "description": "Returns one page (20 rows) of the flights FlightAware's /live/aircrafttype board lists as airborne for an aircraft type: ident and flight-id link with the operator, aircraft type, origin, destination, departure, estimated arrival and estimated time enroute, with the paging offsets the page links to. aircraft_type is a type id from flightaware_aircraft_types or a three-character prefix with a trailing asterisk such as B73* (every 737 variant) or A32*. Sort with order and sort ASC or DESC; page with offset. A type prefix the site does not know is a 404; a valid id with no flights answers an empty list. flightaware_live_flights returns the positions of the same flights.",
+        "operationId": "flightaware-aircraft-flights",
+        "parameters": [
+          {
+            "description": "Aircraft type id such as B738 (2 to 5 letters or digits) or a three-character prefix with a trailing * such as B73* (case-insensitive).",
+            "in": "query",
+            "name": "aircraft_type",
+            "required": true,
+            "type": "string",
+            "x-example": "B738"
+          },
+          {
+            "description": "Index of the first row; the page shows 20 rows (default 0). Offsets past the end answer an empty list.",
+            "in": "query",
+            "name": "offset",
+            "type": "string",
+            "x-example": "20"
+          },
+          {
+            "description": "Sort column; the site's own default is ident.",
+            "enum": [
+              "ident",
+              "aircrafttype",
+              "origin",
+              "destination",
+              "actualdeparturetime",
+              "estimatedarrivaltime",
+              "filed_ete"
+            ],
+            "in": "query",
+            "name": "order",
+            "type": "string",
+            "x-example": "filed_ete"
+          },
+          {
+            "description": "Sort direction; the site treats ASC as ascending and anything else as descending.",
+            "enum": [
+              "ASC",
+              "DESC"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string",
+            "x-example": "ASC"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List airborne flights of a FlightAware aircraft type",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/aircraft-types": {
+      "get": {
+        "description": "Returns FlightAware's aircraft types: view catalog (the default) is the complete list (about 200 entries) as id and text pairs such as B738 and Boeing 737-800; view airborne is the /live/aircrafttype page's table of every type with the number of aircraft airborne now. The ids are the aircraft_type values of flightaware_live_flights and the type links of the airport and fleet boards.",
+        "operationId": "flightaware-aircraft-types",
+        "parameters": [
+          {
+            "description": "Which list; default catalog.",
+            "enum": [
+              "catalog",
+              "airborne"
+            ],
+            "in": "query",
+            "name": "view",
+            "type": "string",
+            "x-example": "catalog"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List FlightAware aircraft types and airborne counts",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/airlines": {
+      "get": {
+        "description": "Returns the table of /live/fleet: every airline and operator with aircraft airborne now, with the number of flights, its ICAO prefix (the airline value of flightaware_fleet and flightaware_live_flights), and its name, nickname and headquarters. Use flightaware_search kind airline to look an airline up by name.",
+        "operationId": "flightaware-airlines",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List FlightAware airlines with airborne flights",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/airport": {
+      "get": {
+        "description": "Returns the four live boards FlightAware's /live/airport page renders for one airport (arrivals, departures, en route and scheduled departures, up to 20 rows each) as JSON: for every flight the row id and the cells Ident, Type, From or To, Depart and Arrive with their text, link targets (flight history page, aircraft type, other airport) and title attributes (airline, aircraft and airport names), plus the page title and description. The boards' More pages need a sign-in and are not read.",
+        "operationId": "flightaware-airport",
+        "parameters": [
+          {
+            "description": "Airport IATA or ICAO code such as SFO or KSFO (3 or 4 letters or digits, case-insensitive).",
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "x-example": "KSFO"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware live airport boards",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/airport-directory": {
+      "get": {
+        "description": "Returns FlightAware's airport directory for one US state or territory (the browse airports by state pages) as tables: the major airports and every airport with FAA code, ICAO code, name, city, state and the links to its information page and flight tracker. A large state lists about 400 airports. CQ (Mariana Islands) and MQ (Midway Atoll) list none.",
+        "operationId": "flightaware-airport-directory",
+        "parameters": [
+          {
+            "description": "US state or territory code such as CA, TX, PR or GU (the 57 codes the site lists, case-insensitive).",
+            "enum": [
+              "AK",
+              "AL",
+              "AR",
+              "AS",
+              "AZ",
+              "CA",
+              "CO",
+              "CQ",
+              "CT",
+              "DC",
+              "DE",
+              "FL",
+              "GA",
+              "GU",
+              "HI",
+              "IA",
+              "ID",
+              "IL",
+              "IN",
+              "KS",
+              "KY",
+              "LA",
+              "MA",
+              "MD",
+              "ME",
+              "MI",
+              "MN",
+              "MO",
+              "MQ",
+              "MS",
+              "MT",
+              "NC",
+              "ND",
+              "NE",
+              "NH",
+              "NJ",
+              "NM",
+              "NV",
+              "NY",
+              "OH",
+              "OK",
+              "OR",
+              "PA",
+              "PR",
+              "RI",
+              "SC",
+              "SD",
+              "TN",
+              "TX",
+              "UT",
+              "VA",
+              "VI",
+              "VT",
+              "WA",
+              "WI",
+              "WV",
+              "WY"
+            ],
+            "in": "query",
+            "name": "state",
+            "required": true,
+            "type": "string",
+            "x-example": "WY"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the airports of a US state on FlightAware",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/airport-info": {
+      "get": {
+        "description": "Returns one of FlightAware's resource pages for an airport as tables: section overview (the default) has the airport summary (location, owner, coordinates, elevation, tower, runways with length, surface and lighting, fuel) and the FBO table with fuel prices, fees, services and ratings; weather has the terminal area forecast and the recent METAR history (every row carries the raw METAR as its title); remarks has the airport remarks; procedures lists the terminal procedures (departures, arrivals, approaches) with their chart links. Every cell keeps its text, lines, title attributes and links.",
+        "operationId": "flightaware-airport-info",
+        "parameters": [
+          {
+            "description": "Airport IATA or ICAO code such as SFO or KSFO (3 or 4 letters or digits, case-insensitive).",
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "x-example": "KSFO"
+          },
+          {
+            "description": "Which page; default overview.",
+            "enum": [
+              "overview",
+              "weather",
+              "remarks",
+              "procedures"
+            ],
+            "in": "query",
+            "name": "section",
+            "type": "string",
+            "x-example": "weather"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware airport information pages",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/airport-stats": {
+      "get": {
+        "description": "Returns FlightAware's airport statistics feed for one airport: chart_data with one row per day (Unix date, arrivals, departures; about 2,900 days for a large airport) and cancels with the current cancellation total and its last-updated time. Use an ICAO code such as KSFO; an IATA code answers an unrelated or empty series.",
+        "operationId": "flightaware-airport-stats",
+        "parameters": [
+          {
+            "description": "Airport ICAO code such as KSFO or KJFK (3 or 4 letters or digits, case-insensitive).",
+            "in": "query",
+            "name": "airport",
+            "required": true,
+            "type": "string",
+            "x-example": "KSFO"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware airport arrival and departure history",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/cancellations": {
+      "get": {
+        "description": "Returns FlightAware's flight cancellation and delay statistics for one day: with type airline, origin or destination the table rows (name, code, cancelled and delayed counts and percentages, link and title); with type totals the page's four headline counters (worldwide and United States delays and cancellations). period is one of the six day buttons the page offers (minus3days to plus2days, default today). airport filters every table to flights into or out of one airport and needs an ICAO code such as KSFO; an IATA code answers empty tables.",
+        "operationId": "flightaware-cancellations",
+        "parameters": [
+          {
+            "description": "Which board to read.",
+            "enum": [
+              "airline",
+              "origin",
+              "destination",
+              "totals"
+            ],
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "x-example": "airline"
+          },
+          {
+            "description": "Day; default today.",
+            "enum": [
+              "minus3days",
+              "minus2days",
+              "yesterday",
+              "today",
+              "tomorrow",
+              "plus2days"
+            ],
+            "in": "query",
+            "name": "period",
+            "type": "string",
+            "x-example": "today"
+          },
+          {
+            "description": "Optional airport filter: ICAO code such as KSFO (3 or 4 letters or digits).",
+            "in": "query",
+            "name": "airport",
+            "type": "string",
+            "x-example": "KSFO"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware cancellation and delay boards",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/delays": {
+      "get": {
+        "description": "Returns FlightAware's current airport delays: view map (the default) is the GeoJSON feed behind the delay map, one feature per airport with label, ICAO code, name, delay in seconds, delay text, operations level and weather; view list is the /live/airport/delays page's prose rows, one per delayed airport, with every delay and its cause (for example thunderstorms).",
+        "operationId": "flightaware-delays",
+        "parameters": [
+          {
+            "description": "Which feed to read; default map.",
+            "enum": [
+              "map",
+              "list"
+            ],
+            "in": "query",
+            "name": "view",
+            "type": "string",
+            "x-example": "list"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware worldwide airport delays",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/findflight": {
+      "get": {
+        "description": "Returns the flights FlightAware's Flight Finder lists for a route: for every flight the ident and its flight-id link, operator, airline, aircraft type, origin and destination (IATA and ICAO), status with its colour class, and the departure and arrival day, time and time zone. Origin and destination take an airport code (IATA or ICAO), a terminal-area code such as ZNY, or a city name; the page's own 'Did you mean' area suggestions are returned as areaHints. An airport the site does not know answers an empty list. Find airport codes with flightaware_search kind airport.",
+        "operationId": "flightaware-findflight",
+        "parameters": [
+          {
+            "description": "Origin: IATA or ICAO airport code, terminal-area code (ZNY, ZOA) or city name, 2 to 40 characters.",
+            "in": "query",
+            "name": "origin",
+            "required": true,
+            "type": "string",
+            "x-example": "KSFO"
+          },
+          {
+            "description": "Destination: IATA or ICAO airport code, terminal-area code or city name, 2 to 40 characters.",
+            "in": "query",
+            "name": "destination",
+            "required": true,
+            "type": "string",
+            "x-example": "KJFK"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Find FlightAware flights between two places",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/fir-boundaries": {
+      "get": {
+        "description": "Returns the boundary FlightAware's map draws for one flight information region (FIR) as a GeoJSON FeatureCollection: the polygon with the region code, description and centre point. An unknown code answers an empty feature list. Find codes with flightaware_search kind fir.",
+        "operationId": "flightaware-fir-boundaries",
+        "parameters": [
+          {
+            "description": "FIR code of 4 letters or digits such as KZNY (case-insensitive).",
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "x-example": "KZNY"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a FlightAware flight information region boundary",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/fleet": {
+      "get": {
+        "description": "Returns one page (20 rows) of an airline's flights from FlightAware's /live/fleet board: view airborne (the default) lists the airborne flights with ident and flight-id link, aircraft type, origin, destination, departure and estimated arrival and their time zones; view cancelled lists the airline's cancelled flights with their scheduled departure. The paging offsets the page links to are returned. Sort with order and sort ASC or DESC; page with offset. An unknown airline code is a 404. Find airline codes with flightaware_search kind airline; flightaware_live_flights returns the positions of the same flights.",
+        "operationId": "flightaware-fleet",
+        "parameters": [
+          {
+            "description": "Airline ICAO code of 3 letters or digits such as UAL, DAL or AAL (case-insensitive).",
+            "in": "query",
+            "name": "airline",
+            "required": true,
+            "type": "string",
+            "x-example": "UAL"
+          },
+          {
+            "description": "Which board; default airborne.",
+            "enum": [
+              "airborne",
+              "cancelled"
+            ],
+            "in": "query",
+            "name": "view",
+            "type": "string",
+            "x-example": "airborne"
+          },
+          {
+            "description": "Index of the first row; the page shows 20 rows (default 0). Offsets past the end answer an empty list.",
+            "in": "query",
+            "name": "offset",
+            "type": "string",
+            "x-example": "20"
+          },
+          {
+            "description": "Sort column; the site's own default is ident. actualdeparturetime and estimatedarrivaltime exist only for view airborne, filed_departuretime only for view cancelled.",
+            "enum": [
+              "ident",
+              "aircrafttype",
+              "origin",
+              "destination",
+              "actualdeparturetime",
+              "estimatedarrivaltime",
+              "filed_departuretime"
+            ],
+            "in": "query",
+            "name": "order",
+            "type": "string",
+            "x-example": "ident"
+          },
+          {
+            "description": "Sort direction; the site treats ASC as ascending and anything else as descending.",
+            "enum": [
+              "ASC",
+              "DESC"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string",
+            "x-example": "ASC"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List airborne flights of a FlightAware airline fleet",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/flight": {
+      "get": {
+        "description": "Returns the tracking record FlightAware's /live/flight page embeds for one flight identifier: scheduled, estimated and actual times, origin, destination, aircraft, airline, flight plan, position track, waypoints and the activity log of recent legs.",
+        "operationId": "flightaware-flight",
+        "parameters": [
+          {
+            "description": "Flight identifier such as UAL1, UA1, a callsign or an aircraft registration (2 to 12 letters and digits).",
+            "in": "query",
+            "name": "ident",
+            "required": true,
+            "type": "string",
+            "x-example": "UAL1"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a FlightAware live flight page",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/ifr-routes": {
+      "get": {
+        "description": "Returns FlightAware's IFR Route Analyzer for an airport pair: the route analysis summary table of routes filed over about the last seven days with their frequency, origin, destination, altitude range, full route (with the SkyVector link) and distance, and the table of the individual filed flights, newest first, with aircraft type (filed times are a weekday and local time, without a date). Use airport codes; flightaware_search kind airport finds them.",
+        "operationId": "flightaware-ifr-routes",
+        "parameters": [
+          {
+            "description": "Origin airport IATA or ICAO code such as SFO or KSFO (3 or 4 letters or digits).",
+            "in": "query",
+            "name": "origin",
+            "required": true,
+            "type": "string",
+            "x-example": "KSFO"
+          },
+          {
+            "description": "Destination airport IATA or ICAO code such as JFK or KJFK (3 or 4 letters or digits).",
+            "in": "query",
+            "name": "destination",
+            "required": true,
+            "type": "string",
+            "x-example": "KJFK"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware IFR routes between two airports",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/live-flights": {
+      "get": {
+        "description": "Returns the live positions FlightAware's map polls for one page: up to 400 flights keyed by flight id, each with position, altitude, ground speed, heading, scheduled, estimated and actual take-off and landing times, update type and the recent track. Give exactly one of aircraft_type (an id from flightaware_aircraft_types, such as B738), airline (ICAO code such as UAL) or airport (such as KSFO). The route fetches the page, takes the anonymous feed token the page embeds and reads the feed once per call. The answer is 4 to 6 MB for a busy page; include_track false drops each flight's track array.",
+        "operationId": "flightaware-live-flights",
+        "parameters": [
+          {
+            "description": "Aircraft type id from flightaware_aircraft_types, for example B738 (2 to 5 letters or digits), or a three-character prefix with a trailing * such as B73* for every type starting with it.",
+            "in": "query",
+            "name": "aircraft_type",
+            "type": "string",
+            "x-example": "B738"
+          },
+          {
+            "description": "Airline ICAO code such as UAL.",
+            "in": "query",
+            "name": "airline",
+            "type": "string"
+          },
+          {
+            "description": "Airport code such as KSFO.",
+            "in": "query",
+            "name": "airport",
+            "type": "string"
+          },
+          {
+            "default": "true",
+            "description": "Set false to omit each flight's track array; default true.",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "in": "query",
+            "name": "include_track",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware live flight positions for a page",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/registration": {
+      "get": {
+        "description": "Returns FlightAware's FAA registration summary for a US tail number: aircraft summary (make, model, category), owner name and location exactly as FlightAware shows them, airworthiness class, serial number, engine, weight, speed and Mode S codes, registration status, certificate, airworthiness, last-action and expiration dates and the registry link. Tails the site has no record for, including non-US registrations, are a 404. Find a tail with flightaware_search kind registration.",
+        "operationId": "flightaware-registration",
+        "parameters": [
+          {
+            "description": "US tail number such as N172SP without a hyphen (2 to 10 letters or digits, case-insensitive).",
+            "in": "query",
+            "name": "tail",
+            "required": true,
+            "type": "string",
+            "x-example": "N172SP"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get FlightAware aircraft registration details",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/search": {
+      "get": {
+        "description": "Returns the suggestions FlightAware's search box offers for a term. kind flight returns idents and operators, airport returns ICAO and IATA codes, names, city and country with an operations count, registration returns the exact tail with its owner description, airline returns airline names with their ICAO codes (the airline code feeds flightaware_fleet) and fir returns flight information regions with their codes (the code feeds flightaware_fir_boundaries). The site matches registrations exactly and returns an empty list for no match.",
+        "operationId": "flightaware-search",
+        "parameters": [
+          {
+            "description": "Which suggestion list to search.",
+            "enum": [
+              "flight",
+              "airport",
+              "registration",
+              "airline",
+              "fir"
+            ],
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "type": "string",
+            "x-example": "airport"
+          },
+          {
+            "description": "Search term of 1 to 60 letters, digits, spaces and . ' / _ - (Unicode letters allowed).",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "san francisco"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search FlightAware flights, airports, registrations and airlines",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/sigmets": {
+      "get": {
+        "description": "Returns the SIGMET and AIRMET advisories FlightAware draws on its map as a GeoJSON FeatureCollection: one polygon per advisory with its type, hazard code, minimum and maximum altitude, validity times and the raw advisory text. The advisories are not suitable for flight planning.",
+        "operationId": "flightaware-sigmets",
+        "parameters": [
+          {
+            "description": "Which advisories; default all.",
+            "enum": [
+              "all",
+              "SIGMET",
+              "AIRMET"
+            ],
+            "in": "query",
+            "name": "type",
+            "type": "string",
+            "x-example": "AIRMET"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List FlightAware SIGMET and AIRMET weather advisories",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/tfrs": {
+      "get": {
+        "description": "Returns the FAA temporary flight restrictions FlightAware draws on its map as GeoJSON polygons, each with a popup text (TFR number, type, start time and altitude range) and the FAA detail link.",
+        "operationId": "flightaware-tfrs",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List FlightAware FAA temporary flight restrictions",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    },
+    "/flightaware/vicinity-airports": {
+      "get": {
+        "description": "Returns the airports, heliports and airstrips FlightAware's map shows inside a longitude and latitude box as GeoJSON points with label, code, ICAO, IATA, operations weight, weather flag and airport or heliport flags. The box may span at most 90 degrees in each direction; the 2-degree box around San Francisco returns 53 features.",
+        "operationId": "flightaware-vicinity-airports",
+        "parameters": [
+          {
+            "description": "Western longitude, -180 to 180.",
+            "in": "query",
+            "name": "min_lon",
+            "required": true,
+            "type": "string",
+            "x-example": "-123"
+          },
+          {
+            "description": "Southern latitude, -90 to 90.",
+            "in": "query",
+            "name": "min_lat",
+            "required": true,
+            "type": "string",
+            "x-example": "37"
+          },
+          {
+            "description": "Eastern longitude, -180 to 180, greater than min_lon.",
+            "in": "query",
+            "name": "max_lon",
+            "required": true,
+            "type": "string",
+            "x-example": "-121"
+          },
+          {
+            "description": "Northern latitude, -90 to 90, greater than min_lat.",
+            "in": "query",
+            "name": "max_lat",
+            "required": true,
+            "type": "string",
+            "x-example": "38"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/flightaware.FlightAwareResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List FlightAware airports inside a box",
+        "tags": [
+          "flightaware"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "flightaware"
+    }
+  ]
+}

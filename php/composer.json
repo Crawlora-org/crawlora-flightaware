@@ -1,0 +1,46 @@
+{
+  "name": "crawlora/flightaware",
+  "description": "PHP client for Crawlora's hosted FlightAware API. Access flight tracking, aircraft and fleet data, airports, delays, cancellations, and aviation advisories.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "flightaware",
+    "flightaware-api",
+    "flightaware-scraper",
+    "flightaware-data",
+    "flightaware-flight-tracking",
+    "flightaware-aircraft-fleet-data",
+    "flightaware-airports",
+    "flightaware-delays",
+    "flightaware-cancellations",
+    "flightaware-aviation-advisories"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Flightaware\\": "src/Crawlora/Flightaware/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Flightaware\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=flightaware-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-flightaware",
+    "docs": "https://github.com/Crawlora-org/crawlora-flightaware/blob/main/php/README.md"
+  }
+}

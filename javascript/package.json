@@ -1,0 +1,34 @@
+{
+  "name": "@crawlora-org/flightaware",
+  "version": "0.1.0",
+  "description": "JavaScript and TypeScript client for Crawlora's hosted FlightAware API. Access flight tracking, aircraft and fleet data, airports, delays, cancellations, and aviation advisories.",
+  "homepage": "https://crawlora.net/?utm_source=npm&utm_medium=referral&utm_campaign=platform-clients&utm_content=flightaware-javascript-homepage",
+  "bugs": { "url": "https://github.com/Crawlora-org/crawlora-flightaware/issues" },
+  "keywords": ["crawlora", "api-client", "sdk", "web-scraping", "scraping-api", "flightaware", "flightaware-api", "flightaware-scraper", "flightaware-data", "flightaware-flight-tracking", "flightaware-aircraft-fleet-data", "flightaware-airports", "flightaware-delays", "flightaware-cancellations", "flightaware-aviation-advisories"],
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Crawlora-org/crawlora-flightaware",
+    "directory": "javascript"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "pack:check": "npm pack --dry-run --ignore-scripts",
+    "generate": "python3 ../scripts/generate.py"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
