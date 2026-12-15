@@ -1,0 +1,28 @@
+# Crawlora FlightAware JavaScript Client Operations
+
+Generated from `openapi/public.json`. Deprecated, admin, and internal operations are excluded from this SDK contract.
+
+Total operations: `20`
+
+| Group | SDK method | Operation ID | HTTP | Params | Auth | Response | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| flightaware | `flightaware.aircraftFlights` | `flightaware-aircraft-flights` | `GET /flightaware/aircraft-flights` | `aircraft_type` (query string required)<br>`offset` (query string)<br>`order` (query "ident" \| "aircrafttype" \| "origin" \| "destination" \| "actualdeparturetime" \| "estimatedarrivaltime" \| "filed_ete")<br>`sort` (query "ASC" \| "DESC") | `ApiKeyAuth` | `FlightawareAircraftFlightsResponse` |  |
+| flightaware | `flightaware.aircraftTypes` | `flightaware-aircraft-types` | `GET /flightaware/aircraft-types` | `view` (query "catalog" \| "airborne") | `ApiKeyAuth` | `FlightawareAircraftTypesResponse` |  |
+| flightaware | `flightaware.airlines` | `flightaware-airlines` | `GET /flightaware/airlines` | none | `ApiKeyAuth` | `FlightawareAirlinesResponse` |  |
+| flightaware | `flightaware.airport` | `flightaware-airport` | `GET /flightaware/airport` | `code` (query string required) | `ApiKeyAuth` | `FlightawareAirportResponse` |  |
+| flightaware | `flightaware.airportDirectory` | `flightaware-airport-directory` | `GET /flightaware/airport-directory` | `state` (query "AK" \| "AL" \| "AR" \| "AS" \| "AZ" \| "CA" \| "CO" \| "CQ" \| "CT" \| "DC" \| "DE" \| "FL" \| "GA" \| "GU" \| "HI" \| "IA" \| "ID" \| "IL" \| "IN" \| "KS" \| "KY" \| "LA" \| "MA" \| "MD" \| "ME" \| "MI" \| "MN" \| "MO" \| "MQ" \| "MS" \| "MT" \| "NC" \| "ND" \| "NE" \| "NH" \| "NJ" \| "NM" \| "NV" \| "NY" \| "OH" \| "OK" \| "OR" \| "PA" \| "PR" \| "RI" \| "SC" \| "SD" \| "TN" \| "TX" \| "UT" \| "VA" \| "VI" \| "VT" \| "WA" \| "WI" \| "WV" \| "WY" required) | `ApiKeyAuth` | `FlightawareAirportDirectoryResponse` |  |
+| flightaware | `flightaware.airportInfo` | `flightaware-airport-info` | `GET /flightaware/airport-info` | `code` (query string required)<br>`section` (query "overview" \| "weather" \| "remarks" \| "procedures") | `ApiKeyAuth` | `FlightawareAirportInfoResponse` |  |
+| flightaware | `flightaware.airportStats` | `flightaware-airport-stats` | `GET /flightaware/airport-stats` | `airport` (query string required) | `ApiKeyAuth` | `FlightawareAirportStatsResponse` |  |
+| flightaware | `flightaware.cancellations` | `flightaware-cancellations` | `GET /flightaware/cancellations` | `type` (query "airline" \| "origin" \| "destination" \| "totals" required)<br>`period` (query "minus3days" \| "minus2days" \| "yesterday" \| "today" \| "tomorrow" \| "plus2days")<br>`airport` (query string) | `ApiKeyAuth` | `FlightawareCancellationsResponse` |  |
+| flightaware | `flightaware.delays` | `flightaware-delays` | `GET /flightaware/delays` | `view` (query "map" \| "list") | `ApiKeyAuth` | `FlightawareDelaysResponse` |  |
+| flightaware | `flightaware.findflight` | `flightaware-findflight` | `GET /flightaware/findflight` | `origin` (query string required)<br>`destination` (query string required) | `ApiKeyAuth` | `FlightawareFindflightResponse` |  |
+| flightaware | `flightaware.firBoundaries` | `flightaware-fir-boundaries` | `GET /flightaware/fir-boundaries` | `code` (query string required) | `ApiKeyAuth` | `FlightawareFirBoundariesResponse` |  |
+| flightaware | `flightaware.fleet` | `flightaware-fleet` | `GET /flightaware/fleet` | `airline` (query string required)<br>`view` (query "airborne" \| "cancelled")<br>`offset` (query string)<br>`order` (query "ident" \| "aircrafttype" \| "origin" \| "destination" \| "actualdeparturetime" \| "estimatedarrivaltime" \| "filed_departuretime")<br>`sort` (query "ASC" \| "DESC") | `ApiKeyAuth` | `FlightawareFleetResponse` |  |
+| flightaware | `flightaware.flight` | `flightaware-flight` | `GET /flightaware/flight` | `ident` (query string required) | `ApiKeyAuth` | `FlightawareFlightResponse` |  |
+| flightaware | `flightaware.ifrRoutes` | `flightaware-ifr-routes` | `GET /flightaware/ifr-routes` | `origin` (query string required)<br>`destination` (query string required) | `ApiKeyAuth` | `FlightawareIfrRoutesResponse` |  |
+| flightaware | `flightaware.liveFlights` | `flightaware-live-flights` | `GET /flightaware/live-flights` | `aircraft_type` (query string)<br>`airline` (query string)<br>`airport` (query string)<br>`include_track` (query "true" \| "false") | `ApiKeyAuth` | `FlightawareLiveFlightsResponse` |  |
+| flightaware | `flightaware.registration` | `flightaware-registration` | `GET /flightaware/registration` | `tail` (query string required) | `ApiKeyAuth` | `FlightawareRegistrationResponse` |  |
+| flightaware | `flightaware.search` | `flightaware-search` | `GET /flightaware/search` | `kind` (query "flight" \| "airport" \| "registration" \| "airline" \| "fir" required)<br>`q` (query string required) | `ApiKeyAuth` | `FlightawareSearchResponse` |  |
+| flightaware | `flightaware.sigmets` | `flightaware-sigmets` | `GET /flightaware/sigmets` | `type` (query "all" \| "SIGMET" \| "AIRMET") | `ApiKeyAuth` | `FlightawareSigmetsResponse` |  |
+| flightaware | `flightaware.tfrs` | `flightaware-tfrs` | `GET /flightaware/tfrs` | none | `ApiKeyAuth` | `FlightawareTfrsResponse` |  |
+| flightaware | `flightaware.vicinityAirports` | `flightaware-vicinity-airports` | `GET /flightaware/vicinity-airports` | `min_lon` (query string required)<br>`min_lat` (query string required)<br>`max_lon` (query string required)<br>`max_lat` (query string required) | `ApiKeyAuth` | `FlightawareVicinityAirportsResponse` |  |
